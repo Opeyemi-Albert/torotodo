@@ -12,26 +12,57 @@
       theme: {
         extend: {
           colors: {
-            'bg': '#0f172a',
-            'card': '#111827',
-            'text': '#f1f5f9',
-            'muted': '#94a3b8',
-            'accent': '#3b82f6',
-            'accent-hover': '#2563eb',
-            'danger': '#ef4444',
-            'danger-hover': '#dc2626',
-            'border': '#1e293b',
-            'border-light': '#334155',
+            'bg': 'var(--bg)',
+            'card': 'var(--card)',
+            'text': 'var(--text)',
+            'muted': 'var(--muted)',
+            'accent': 'var(--accent)',
+            'accent-hover': 'var(--accent-hover)',
+            'danger': 'var(--danger)',
+            'danger-hover': 'var(--danger-hover)',
+            'border': 'var(--border)',
+            'border-light': 'var(--border-light)',
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --border: #1e293b;
+      --border-light: #334155;
+      --body-gradient-from: #0b1223;
+      --body-gradient-to: #0a0f1c;
+    }
+
+    html.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --border: #e2e8f0;
+      --border-light: #cbd5e1;
+      --body-gradient-from: #e0e7ff;
+      --body-gradient-to: #f0f2f5;
+    }
+
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
-      background: linear-gradient(135deg, #0b1223 0%, #0f172a 50%, #0a0f1c 100%);
+      background: linear-gradient(135deg, var(--body-gradient-from) 0%, var(--bg) 50%, var(--body-gradient-to) 100%);
       min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
     }
     
     @keyframes fadeIn {
@@ -49,9 +80,15 @@
 <body>
   <div class="max-w-2xl mx-auto my-16 px-5 md:my-16 my-5 md:px-5 px-4">
     <div class="bg-card border border-border rounded-2xl p-8 md:p-8 p-6 shadow-2xl backdrop-blur-sm animate-fade-in" role="application" aria-label="Todo app">
-      <header class="mb-8">
-        <h1 class="text-3xl font-bold mb-3 bg-gradient-to-r from-text to-muted bg-clip-text text-transparent">Toro</h1>
-        <div class="text-muted text-base leading-relaxed">Your personal task manager</div>
+      <header class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold mb-3 bg-gradient-to-r from-text to-muted bg-clip-text text-transparent">Toro</h1>
+            <div class="text-muted text-base leading-relaxed">Your personal task manager</div>
+        </div>
+        <button id="theme-switcher" class="p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-bg" aria-label="Toggle theme">
+            <svg id="theme-icon-light" class="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <svg id="theme-icon-dark" class="w-6 h-6 text-muted hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
       </header>
 
       <section class="mb-6">
@@ -97,6 +134,41 @@
 
   <script>
     $(document).ready(function() {
+      // --- Theme Manager --------------------------------------------------------
+      const LS_THEME_KEY = "theme.v1";
+      const $themeSwitcher = $('#theme-switcher');
+      const $lightIcon = $('#theme-icon-light');
+      const $darkIcon = $('#theme-icon-dark');
+
+      function applyTheme(theme) {
+        if (theme === 'light') {
+          $('html').addClass('light');
+          $lightIcon.hide();
+          $darkIcon.show();
+        } else {
+          $('html').removeClass('light');
+          $lightIcon.show();
+          $darkIcon.hide();
+        }
+      }
+
+      function toggleTheme() {
+        const currentTheme = localStorage.getItem(LS_THEME_KEY) || 'dark';
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(LS_THEME_KEY, newTheme);
+        applyTheme(newTheme);
+      }
+
+      // Apply saved theme on load
+      const savedTheme = localStorage.getItem(LS_THEME_KEY);
+      if (savedTheme) {
+        applyTheme(savedTheme);
+      } else {
+        applyTheme('dark'); // Default to dark theme
+      }
+
+      $themeSwitcher.on('click', toggleTheme);
+
       // --- Storage & State ------------------------------------------------------
       const LS_KEY = "todos.v1";
       const state = {
